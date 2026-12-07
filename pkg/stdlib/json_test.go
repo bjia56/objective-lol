@@ -254,3 +254,43 @@ func TestJSONRoundTrip(t *testing.T) {
 	assert.Equal(t, environment.BoolValue(true), slice[1])
 	assert.True(t, slice[2].IsNothing())
 }
+
+// --- Circular reference tests ---
+
+func TestToJSONCircularBukkit(t *testing.T) {
+	fn := getJSONFn(t, "TO_JSON")
+
+	bukkit := NewBukkitInstance()
+	bukkit.NativeData = BukkitSlice{environment.IntegerValue(1), bukkit}
+
+	_, err := fn.NativeImpl(nil, nil, []environment.Value{bukkit})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "circular reference")
+}
+
+func TestToJSONCircularThroughBaskit(t *testing.T) {
+	fn := getJSONFn(t, "TO_JSON")
+
+	bukkit := NewBukkitInstance()
+	baskit := NewBaskitInstance()
+	baskit.NativeData = BaskitMap{"list": bukkit}
+	bukkit.NativeData = BukkitSlice{baskit}
+
+	_, err := fn.NativeImpl(nil, nil, []environment.Value{baskit})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "circular reference")
+}
+
+func TestToJSONSharedChildIsNotCircular(t *testing.T) {
+	fn := getJSONFn(t, "TO_JSON")
+
+	shared := NewBukkitInstance()
+	shared.NativeData = BukkitSlice{environment.IntegerValue(7)}
+
+	outer := NewBukkitInstance()
+	outer.NativeData = BukkitSlice{shared, shared}
+
+	result, err := fn.NativeImpl(nil, nil, []environment.Value{outer})
+	require.NoError(t, err)
+	assert.Equal(t, environment.StringValue(`[[7],[7]]`), result)
+}

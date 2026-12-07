@@ -29,7 +29,7 @@ func getJSONFunctions() map[string]*environment.Function {
 					"Serializes any Objective-LOL value to a JSON string.",
 					"NOTHIN becomes null, BOOL becomes true/false, INTEGR and DUBBLE become numbers,",
 					"STRIN becomes a JSON string, BUKKIT becomes a JSON array, and BASKIT becomes",
-					"a JSON object. Other object types are not supported and will raise an exception.",
+					"a JSON object. Other object types and circular references are not supported and will raise an exception.",
 					"",
 					"@param VALUE - The value to serialize",
 					"@returns {STRIN} The JSON representation",
@@ -47,7 +47,7 @@ func getJSONFunctions() map[string]*environment.Function {
 				ReturnType: "STRIN",
 				Parameters: []environment.Parameter{{Name: "VALUE", Type: ""}},
 				NativeImpl: func(interpreter environment.Interpreter, this *environment.ObjectInstance, args []environment.Value) (environment.Value, error) {
-					native, err := valueToNative(args[0])
+					native, err := valueToNative(args[0], map[*environment.ObjectInstance]bool{})
 					if err != nil {
 						return environment.NOTHIN, runtime.Exception{Message: fmt.Sprintf("TO_JSON: %v", err)}
 					}
@@ -96,7 +96,8 @@ func getJSONFunctions() map[string]*environment.Function {
 }
 
 // valueToNative converts an environment.Value to a Go native type suitable for json.Marshal.
-func valueToNative(v environment.Value) (interface{}, error) {
+// active holds the containers on the current traversal path, used to detect circular references.
+func valueToNative(v environment.Value, active map[*environment.ObjectInstance]bool) (interface{}, error) {
 	switch val := v.(type) {
 	case environment.NothingValue:
 		return nil, nil
@@ -110,6 +111,14 @@ func valueToNative(v environment.Value) (interface{}, error) {
 		return string(val), nil
 	case *environment.ObjectInstance:
 		switch val.Class.Name {
+		case "BUKKIT", "BASKIT":
+			if active[val] {
+				return nil, fmt.Errorf("circular reference detected in %s", val.Class.Name)
+			}
+			active[val] = true
+			defer delete(active, val)
+		}
+		switch val.Class.Name {
 		case "BUKKIT":
 			slice, ok := val.NativeData.(BukkitSlice)
 			if !ok {
@@ -117,7 +126,7 @@ func valueToNative(v environment.Value) (interface{}, error) {
 			}
 			result := make([]interface{}, len(slice))
 			for i, elem := range slice {
-				native, err := valueToNative(elem)
+				native, err := valueToNative(elem, active)
 				if err != nil {
 					return nil, fmt.Errorf("BUKKIT element %d: %v", i, err)
 				}
@@ -131,7 +140,7 @@ func valueToNative(v environment.Value) (interface{}, error) {
 			}
 			result := make(map[string]interface{}, len(m))
 			for k, elem := range m {
-				native, err := valueToNative(elem)
+				native, err := valueToNative(elem, active)
 				if err != nil {
 					return nil, fmt.Errorf("BASKIT key %q: %v", k, err)
 				}

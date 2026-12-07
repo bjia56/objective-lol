@@ -18,7 +18,7 @@ I CAN HAS TO_JSON FROM JSON?
 Serializes any Objective-LOL value to a JSON string.
 NOTHIN becomes null, BOOL becomes true/false, INTEGR and DUBBLE become numbers,
 STRIN becomes a JSON string, BUKKIT becomes a JSON array, and BASKIT becomes
-a JSON object. Other object types are not supported and will raise an exception.
+a JSON object. Other object types and circular references are not supported and will raise an exception.
 
 **Returns:** STRIN
 
