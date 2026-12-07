@@ -9,6 +9,7 @@ This documentation is automatically generated from JSDoc-style comments in the s
 - [FILE](file.md) - 6 items
 - [HTTP](http.md) - 2 items
 - [IO](io.md) - 5 items
+- [JSON](json.md) - 2 items
 - [MAPS](maps.md) - 1 items
 - [MATH](math.md) - 22 items
 - [PROCESS](process.md) - 4 items

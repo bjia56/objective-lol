@@ -148,6 +148,7 @@ SAYZ WIT MAP DO GET WIT "name"    BTW Alice
 - `MAPS`
 - `MATH`
 - `RANDOM`
+- `JSON`
 - `TIME`
 - `STRING`
 - `TEST`
