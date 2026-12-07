@@ -32,6 +32,7 @@ Welcome to the comprehensive documentation for Objective-LOL, a programming lang
 - [**STDIO**](standard-library/stdio.md) - Input/output functions
 - [**MATH**](standard-library/math.md) - Mathematical functions
 - [**RANDOM**](standard-library/random.md) - Random number generator
+- [**JSON**](standard-library/json.md) - JSON serialization and parsing
 - [**TIME**](standard-library/time.md) - Date/time functionality
 - [**STRING**](standard-library/string.md) - String utilities
 - [**TEST**](standard-library/test.md) - Testing and assertions

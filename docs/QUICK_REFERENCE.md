@@ -146,6 +146,7 @@ SAYZ WIT MAP DO GET WIT "name"    BTW Alice
 - `STDIO`
 - `MATH`
 - `RANDOM`
+- `JSON`
 - `TIME`
 - `STRING`
 - `TEST`
