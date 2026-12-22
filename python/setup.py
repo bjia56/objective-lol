@@ -173,6 +173,8 @@ def detect_platform():
             return "linux-x86_64"
         elif arch in ["aarch64", "arm64"]:
             return "linux-aarch64"
+        elif arch == "riscv64":
+            return "linux-riscv64"
         else:
             raise RuntimeError(f"Unsupported architecture: {arch} on Linux")
     elif os_name == "darwin":
@@ -206,6 +208,7 @@ def download_and_extract_go(toolchain_dir, detected_platform):
         go_platform_map = {
             "linux-x86_64": "linux-amd64",
             "linux-aarch64": "linux-arm64",
+            "linux-riscv64": "linux-riscv64",
             "windows-x86_64": "windows-amd64",
             "windows-aarch64": "windows-arm64"
         }
@@ -345,15 +348,20 @@ class CustomSdist(sdist):
 
 class CustomBuildExt(build_ext):
     def build_extension(self, ext: Extension):
-        # Detect platform
-        detected_platform = detect_platform()
+        # Detect the platform only when something has to be downloaded, so
+        # that OLOL_SYSTEM_TOOLCHAIN=1 builds work on any architecture
+        system_go = os.environ.get("OLOL_SYSTEM_TOOLCHAIN") == "1"
+        if system_go:
+            detected_platform = "windows" if sys.platform == "win32" else sys.platform
+        else:
+            detected_platform = detect_platform()
 
         # Setup toolchain directories
         script_dir = os.path.dirname(os.path.abspath(__file__))
         toolchain_dir = os.path.join(script_dir, ".toolchain")
 
         # Download and setup Go
-        if os.environ.get("OLOL_SYSTEM_TOOLCHAIN") == "1":
+        if system_go:
             go_exe = shutil.which("go")
             if go_exe is None:
                 raise RuntimeError("OLOL_SYSTEM_TOOLCHAIN=1 but `go` was not found on PATH")
@@ -482,7 +490,7 @@ class CustomBuildExt(build_ext):
 
 setuptools.setup(
     name=PACKAGE_NAME,
-    version="0.0.10",
+    version="0.0.11",
     author="Brett Jia",
     author_email="dev.bjia56@gmail.com",
     description="Python bindings for Objective-LOL",

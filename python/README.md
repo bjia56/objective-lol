@@ -108,6 +108,15 @@ MIT License
 
 ## Changelog
 
+### [0.0.11] - 2026-12-22
+
+#### Added
+- Linux riscv64 wheels (CPython 3.9 to 3.13)
+
+#### Fixed
+- Building from the sdist on Linux riscv64
+- Building from the sdist with `OLOL_SYSTEM_TOOLCHAIN=1` on any architecture
+
 ### [0.0.10] - 2026-11-26
 
 #### Added
